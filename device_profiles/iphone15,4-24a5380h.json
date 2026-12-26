@@ -1,0 +1,48 @@
+{
+  "addresses": {
+    "bulk_read_ack_control_base": "0xfffffff00aeb0158",
+    "bulk_read_ack_data_base": "0xfffffff00af3fac0",
+    "bulk_read_control_base": "0xfffffff00aeb0220",
+    "bulk_read_data_base": "0xfffffff00af3fbbc",
+    "host_vm_info64_control_base": "0xfffffff00aeb0130",
+    "host_vm_info64_data_base": "0xfffffff00af3f920",
+    "host_vm_info64_size": "0x1a0",
+    "image_size": "0x40b0000",
+    "static_kernel_base": "0xfffffff00700c000",
+    "text_exec_base": "0xfffffff00a354000",
+    "text_exec_probe_size": "0x100000",
+    "trace_ring_base": "0xfffffff00b079070",
+    "trace_ring_counter": "0xfffffff00b091070"
+  },
+  "ane_interface": "com.apple.driver.AppleH11ANEInterface",
+  "build": "24A5380h",
+  "evidence": {
+    "graphics_data_base": "0xfffffff00b074648",
+    "graphics_data_size": "0x1ca48",
+    "host_stats_signature": "0xfffffff00a3a9a20",
+    "host_stats_variant": "umull",
+    "trace_counter_offset": "0x1ca28",
+    "trace_ring_offset": "0x4a28"
+  },
+  "firmware": {
+    "ipsw_member": "kernelcache.release.iphone15b",
+    "ipsw_url": "https://updates.cdn-apple.com/2026SpringSeed/fullrestores/140-35993/CE603F0A-22B6-4EDA-9763-E220553F83B2/iPhone15,4_27.0_24A5380h_Restore.ipsw",
+    "im4p_sha256": "f99dd9a50fe7f40d2b22e2f733e298a4af9d5a4c8ee55f7e45b51801871f5a81",
+    "decoded_fileset_size": 68632576
+  },
+  "kernel_sha256": "6b26d7d1b20a89135ffae4e54a7cfe546ab450e0f41c410380348f1ec8e7010c",
+  "machine": "iPhone15,4",
+  "notes": [
+    "iOS 27.0 beta build 24A5380h (SpringSeed). Kernelcache pulled from the restore IPSW with HTTP range requests, IM4P bvx2 payload LZFSE-decoded, 68,632,576-byte arm64e cputype fileset.",
+    "Base fields in addresses (except bulk_*) and evidence come unmodified from tools/target_profile.py --machine iPhone15,4 --build 24A5380h over the decoded fileset.",
+    "bulk_read_* slots are INFERRED only: host_statistics64 table stride 0x28 / HOST_VM_INFO64 size 0x1a0 arithmetic copied from the validated H11/H12 profiles (iphone12,1, iphone12,3, iphone12,8). Not checked against the running kernel and not exercised on hardware.",
+    "Open: scratch_base is not derived. Unlike 24B156/24A446 H12 targets, kernel __DATA __bss ends at 0xfffffff00af7f028 and the segment ends at 0xfffffff00af80000, so there is no final page-aligned 0x3000 zero tail in __DATA. The IOMobileGraphicsFamily __DATA trace region is live storage. A bring-up must find or prove a 0x3000 scratch window.",
+    "Open: ANE plane geometry (read/write/zero sink and context planes, hwx_cpu_subtype, readPostObjectLinkOffset) is not derived. AppleH11ANEInterface here is NOT byte-identical to the 24B156 H11/H12 driver (__TEXT_EXEC 0x140098 bytes vs 0x154c94; __TEXT 0x4b5a4 vs 0x4f704), so the validated 235/236 and 91/92 plane sets cannot be assumed to transfer.",
+    "Open: HWX carriers (templates) for this target are not built or hashed.",
+    "No runtime validation was performed: no profile entry exists in sources/krw/target_profile.m, and building the app requires macOS/Xcode (not available on the Windows host used here)."
+  ],
+  "runtime_validated": false,
+  "schema": 1,
+  "status": "candidate",
+  "templates_validated": false
+}

@@ -1,0 +1,54 @@
+name: build-terminus
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          ls -1 /Applications | grep -i '^Xcode' || true
+          newest=$(ls -d /Applications/Xcode*.app | sort -V | tail -n1)
+          echo "Using $newest"
+          sudo xcode-select -s "$newest"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: Build (unsigned, arm64e, iPhoneOS)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Terminus.xcodeproj \
+            -target Terminus \
+            -configuration Debug \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            ARCHS=arm64e \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          set -e
+          APP=$(find build/Build/Products -maxdepth 2 -name '*.app' -type d | head -n1)
+          echo "APP=$APP"
+          test -n "$APP"
+          rm -rf Payload Terminus-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -r -y Terminus-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Terminus-unsigned-ipa
+          path: Terminus-unsigned.ipa
+          if-no-files-found: error
